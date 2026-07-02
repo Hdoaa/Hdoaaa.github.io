@@ -1,0 +1,29 @@
+name: Hexo自动部署博客
+on:
+  push:
+    branches: [ main ]
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 拉取仓库代码
+      - name: 拉取源码
+        uses: actions/checkout@v4
+      # 安装Node环境
+      - name: 配置Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      # 安装Hexo依赖
+      - name: 安装项目依赖
+        run: npm install
+      # 生成博客静态网页
+      - name: 构建网页文件
+        run: npx hexo generate
+      # 自动发布到Pages
+      - name: 部署到GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
